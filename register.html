@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Kashivo</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-container">
+    <div class="auth-left">
+      <img src="hero_img.png" alt="" class="auth-bg-img">
+      <div class="auth-left-overlay"></div>
+      <div class="auth-left-content">
+        <a href="index.html" class="logo logo-white">
+          <img src="logo.png" alt="" class="logo-img">
+          <span>Kashivo</span>
+        </a>
+        <h2>"আজই শুরু করুন<br>আপনার বিনিয়োগ যাত্রা।"</h2>
+        <div class="auth-benefits">
+          <div class="benefit">✅ বিনামূল্যে অ্যাকাউন্ট খুলুন</div>
+          <div class="benefit">✅ মাত্র ৳500 থেকে বিনিয়োগ শুরু</div>
+          <div class="benefit">✅ মাসিক মুনাফা নিশ্চিত</div>
+          <div class="benefit">✅ যেকোনো সময় Withdraw</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-form-wrap">
+        <a href="index.html" class="back-link">← Back to Home</a>
+        <h1 class="auth-title">Create Account</h1>
+        <p class="auth-subtitle">বিনামূল্যে রেজিস্টার করুন</p>
+
+        <div class="alert" id="regAlert" style="display:none;"></div>
+
+        <form id="registerForm" class="auth-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Full Name / পুরো নাম</label>
+              <div class="input-wrap">
+                <span class="input-icon">👤</span>
+                <input type="text" id="regName" placeholder="আপনার নাম" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Mobile / মোবাইল</label>
+              <div class="input-wrap">
+                <span class="input-icon">📱</span>
+                <input type="tel" id="regPhone" placeholder="01XXXXXXXXX" required>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email (Required for login)</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="regEmail" placeholder="your@email.com" required>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Password / পাসওয়ার্ড</label>
+              <div class="input-wrap">
+                <span class="input-icon">🔒</span>
+                <input type="password" id="regPass" placeholder="Min 6 characters" required>
+                <button type="button" class="toggle-pass" onclick="togglePass('regPass')">👁</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <div class="input-wrap">
+                <span class="input-icon">🔒</span>
+                <input type="password" id="regPassConfirm" placeholder="Repeat password" required>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Referral Code (Optional)</label>
+            <div class="input-wrap">
+              <span class="input-icon">🎁</span>
+              <input type="text" id="regRef" placeholder="Enter referral code if any">
+            </div>
+          </div>
+          <label class="checkbox-label" style="margin-bottom:16px;">
+            <input type="checkbox" id="agreeTerms" required>
+            আমি <a href="#" style="color:gold;">Terms & Conditions</a> মেনে নিচ্ছি
+          </label>
+          <button type="submit" class="btn-gold btn-full" id="regBtn">Create Account — অ্যাকাউন্ট খুলুন</button>
+        </form>
+
+        <div class="auth-divider"><span>OR</span></div>
+        <p class="auth-switch">
+          ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="login.html">Login করুন →</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, query, collection, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDKcGFg_usWu2mEiERJh_Q2b7OFHdpdx9M",
+      authDomain: "khashivo-a7def.firebaseapp.com",
+      projectId: "khashivo-a7def",
+      storageBucket: "khashivo-a7def.firebasestorage.app",
+      messagingSenderId: "609860294176",
+      appId: "1:609860294176:web:9b35a271633b9e103d0e45",
+      measurementId: "G-3XKF65E2SX"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function showAlert(id, msg, type) {
+      const el = document.getElementById(id);
+      el.style.display = 'block';
+      el.className = 'alert alert-' + type;
+      el.innerHTML = msg;
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name    = document.getElementById('regName').value.trim();
+      const phone   = document.getElementById('regPhone').value.trim();
+      const email   = document.getElementById('regEmail').value.trim();
+      const pass    = document.getElementById('regPass').value;
+      const passC   = document.getElementById('regPassConfirm').value;
+      const ref     = document.getElementById('regRef').value.trim();
+      const btn     = document.getElementById('regBtn');
+
+      if (pass !== passC) { showAlert('regAlert', '❌ Passwords do not match!', 'error'); return; }
+      if (pass.length < 6) { showAlert('regAlert', '❌ Password must be at least 6 characters!', 'error'); return; }
+      if (!/^01[3-9]\d{8}$/.test(phone)) { showAlert('regAlert', '❌ Valid BD mobile number দিন!', 'error'); return; }
+
+      // Check if phone already exists in Firestore
+      const phoneQ = query(collection(db, 'users'), where('phone', '==', phone));
+      const phoneSnap = await getDocs(phoneQ);
+      if (!phoneSnap.empty) { showAlert('regAlert', '❌ এই নম্বরে আগেই অ্যাকাউন্ট আছে!', 'error'); return; }
+
+      btn.textContent = 'Creating...';
+      btn.disabled = true;
+
+      try {
+        // Create Firebase Auth user
+        const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+        const uid = userCred.user.uid;
+
+        // Save user profile to Firestore
+        const newUser = {
+          id: 'KSV' + uid.slice(0, 8).toUpperCase(),
+          uid,
+          name,
+          phone,
+          email,
+          referral: ref,
+          balance: 0,
+          invested: 0,
+          profit: 0,
+          joinDate: new Date().toLocaleDateString('bn-BD'),
+          plan: null,
+          role: 'user',
+          createdAt: new Date().toISOString()
+        };
+
+        await setDoc(doc(db, 'users', uid), newUser);
+
+        // Save minimal session info
+        sessionStorage.setItem('kashivo_uid', uid);
+
+        showAlert('regAlert', '✅ Registration successful! Redirecting...', 'success');
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+
+      } catch (err) {
+        btn.textContent = 'Create Account — অ্যাকাউন্ট খুলুন';
+        btn.disabled = false;
+        let msg = '❌ Registration failed. Try again.';
+        if (err.code === 'auth/email-already-in-use') msg = '❌ এই email দিয়ে আগেই অ্যাকাউন্ট আছে!';
+        if (err.code === 'auth/invalid-email') msg = '❌ Valid email address দিন!';
+        showAlert('regAlert', msg, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

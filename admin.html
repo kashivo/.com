@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Kashivo</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-page">
+
+  <!-- ADMIN LOGIN GATE -->
+  <div id="adminGate" class="auth-page" style="display:flex;min-height:100vh;align-items:center;justify-content:center;background:#0d0d0d;">
+    <div class="auth-form-wrap" style="max-width:380px;background:#1a1a1a;padding:40px;border-radius:16px;border:1px solid #333;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:2em;color:gold;font-family:'Playfair Display',serif;font-weight:900;">$ Kashivo</div>
+        <p style="color:#888;margin-top:8px;">Admin Access Only</p>
+      </div>
+      <div class="form-group">
+        <label>Admin Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">👑</span>
+          <input type="email" id="adminEmail" placeholder="admin@kashivo.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Admin Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="adminPass" placeholder="password">
+        </div>
+      </div>
+      <div class="alert" id="adminGateAlert" style="display:none;"></div>
+      <button class="btn-gold btn-full" id="adminLoginBtn" onclick="adminLogin()">Enter Admin Panel</button>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminPanel" style="display:none;">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="logo.png" alt="" class="logo-img">
+        <span>Admin</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="sidebar-link active" onclick="showAdminSection('overviewSection')">📊 Overview</a>
+        <a href="#" class="sidebar-link" onclick="showAdminSection('usersSection')">👥 Users</a>
+        <a href="#" class="sidebar-link" onclick="showAdminSection('depositsSection')">💰 Deposits</a>
+        <a href="#" class="sidebar-link" onclick="showAdminSection('withdrawsSection')">🏧 Withdrawals</a>
+        <a href="index.html" class="sidebar-link">🌐 View Site</a>
+        <a href="#" class="sidebar-link sidebar-link-danger" onclick="adminLogout()">🚪 Logout</a>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <div class="topbar">
+        <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('sidebar-open')">☰</button>
+        <div class="topbar-right">
+          <div class="topbar-user">👑 Admin Panel</div>
+        </div>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div class="dash-content" id="overviewSection">
+        <div class="dash-welcome"><h2>📊 Dashboard Overview</h2></div>
+        <div class="stat-cards">
+          <div class="stat-card stat-card-gold">
+            <div class="stat-card-icon">👥</div>
+            <div class="stat-card-info">
+              <span class="stat-card-label">Total Users</span>
+              <span class="stat-card-value" id="totalUsers">0</span>
+            </div>
+          </div>
+          <div class="stat-card stat-card-green">
+            <div class="stat-card-icon">💰</div>
+            <div class="stat-card-info">
+              <span class="stat-card-label">Total Deposits</span>
+              <span class="stat-card-value" id="totalDeposits">৳0</span>
+            </div>
+          </div>
+          <div class="stat-card stat-card-blue">
+            <div class="stat-card-icon">🏧</div>
+            <div class="stat-card-info">
+              <span class="stat-card-label">Total Withdrawals</span>
+              <span class="stat-card-value" id="totalWithdraws">৳0</span>
+            </div>
+          </div>
+          <div class="stat-card stat-card-purple">
+            <div class="stat-card-icon">⏳</div>
+            <div class="stat-card-info">
+              <span class="stat-card-label">Pending Requests</span>
+              <span class="stat-card-value" id="pendingCount">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><h3>Recent Activity</h3></div>
+          <div id="recentActivity"><p style="color:#888;padding:16px 0;">Loading...</p></div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="dash-content" id="usersSection" style="display:none;">
+        <div class="dash-welcome"><h2>👥 All Users</h2></div>
+        <div class="dash-card">
+          <table class="tx-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Balance</th><th>Plan</th><th>Action</th></tr></thead>
+            <tbody id="usersTableBody"><tr><td colspan="6" style="text-align:center;color:#888;padding:20px;">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DEPOSITS -->
+      <div class="dash-content" id="depositsSection" style="display:none;">
+        <div class="dash-welcome"><h2>💰 Deposit Requests</h2></div>
+        <div class="dash-card">
+          <table class="tx-table">
+            <thead><tr><th>User</th><th>Amount</th><th>Method</th><th>TX ID</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="depositsTableBody"><tr><td colspan="7" style="text-align:center;color:#888;padding:20px;">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- WITHDRAWALS -->
+      <div class="dash-content" id="withdrawsSection" style="display:none;">
+        <div class="dash-welcome"><h2>🏧 Withdrawal Requests</h2></div>
+        <div class="dash-card">
+          <table class="tx-table">
+            <thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Number</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="withdrawsTableBody"><tr><td colspan="7" style="text-align:center;color:#888;padding:20px;">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc,
+      getDocs, getDoc, updateDoc,
+      query, orderBy, onSnapshot, where
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDKcGFg_usWu2mEiERJh_Q2b7OFHdpdx9M",
+      authDomain: "khashivo-a7def.firebaseapp.com",
+      projectId: "khashivo-a7def",
+      storageBucket: "khashivo-a7def.firebasestorage.app",
+      messagingSenderId: "609860294176",
+      appId: "1:609860294176:web:9b35a271633b9e103d0e45",
+      measurementId: "G-3XKF65E2SX"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Admin email whitelist — add your admin email here
+    const ADMIN_EMAILS = ['sourovofficial83@gmail.com'];
+
+    // Check if already logged in
+    onAuthStateChanged(auth, async (user) => {
+      if (user && ADMIN_EMAILS.includes(user.email)) {
+        showPanel();
+      }
+    });
+
+    window.adminLogin = async function() {
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass  = document.getElementById('adminPass').value;
+      const btn   = document.getElementById('adminLoginBtn');
+      const alert = document.getElementById('adminGateAlert');
+
+      if (!ADMIN_EMAILS.includes(email)) {
+        alert.style.display = 'block';
+        alert.className = 'alert alert-error';
+        alert.textContent = '❌ Admin access denied!';
+        return;
+      }
+
+      btn.textContent = 'Logging in...';
+      btn.disabled = true;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showPanel();
+      } catch(e) {
+        btn.textContent = 'Enter Admin Panel';
+        btn.disabled = false;
+        alert.style.display = 'block';
+        alert.className = 'alert alert-error';
+        alert.textContent = '❌ Invalid credentials!';
+      }
+    };
+
+    window.adminLogout = async function() {
+      await signOut(auth);
+      document.getElementById('adminGate').style.display = 'flex';
+      document.getElementById('adminPanel').style.display = 'none';
+    };
+
+    function showPanel() {
+      document.getElementById('adminGate').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'block';
+      loadOverview();
+    }
+
+    // ── OVERVIEW ──────────────────────────────────────────
+    async function loadOverview() {
+      const usersSnap = await getDocs(collection(db, 'users'));
+      document.getElementById('totalUsers').textContent = usersSnap.size;
+
+      const txRef = query(collection(db, 'transactions'), orderBy('createdAt', 'desc'));
+      onSnapshot(txRef, (snap) => {
+        let totalDep = 0, totalWith = 0, pending = 0;
+        const txs = snap.docs.map(d => d.data());
+        txs.forEach(tx => {
+          if (tx.type === 'Deposit' && tx.status === 'Approved') totalDep += tx.amount;
+          if (tx.type === 'Withdraw' && tx.status === 'Approved') totalWith += tx.amount;
+          if (tx.status === 'Pending') pending++;
+        });
+        document.getElementById('totalDeposits').textContent = '৳' + totalDep.toLocaleString();
+        document.getElementById('totalWithdraws').textContent = '৳' + totalWith.toLocaleString();
+        document.getElementById('pendingCount').textContent = pending;
+
+        const recent = txs.slice(0, 10);
+        document.getElementById('recentActivity').innerHTML = recent.length ? recent.map(a => `
+          <div class="tx-row">
+            <span class="tx-icon">${a.type==='Deposit'?'💰':'🏧'}</span>
+            <div class="tx-info"><strong>${a.userName}</strong><small>${a.date}</small></div>
+            <span class="tx-amount ${a.type==='Deposit'?'amount-green':'amount-red'}">
+              ${a.type==='Deposit'?'+':'-'}৳${a.amount.toLocaleString()}
+            </span>
+            <span class="tx-status status-${a.status.toLowerCase()}">${a.status}</span>
+          </div>
+        `).join('') : '<p style="color:#888;padding:16px 0;">No activity yet.</p>';
+      });
+    }
+
+    // ── USERS ──────────────────────────────────────────────
+    async function loadUsers() {
+      const snap = await getDocs(collection(db, 'users'));
+      const users = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      document.getElementById('usersTableBody').innerHTML = users.length ? users.map(u => `
+        <tr>
+          <td style="font-size:.8em;color:#888;">${u.id}</td>
+          <td>${u.name}</td>
+          <td>${u.phone}</td>
+          <td style="color:gold;">৳${(u.balance||0).toLocaleString()}</td>
+          <td>${u.plan || 'None'}</td>
+          <td>
+            <button class="admin-btn admin-btn-green" onclick="addBalance('${u.docId}', '${u.name}')">+ Balance</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" style="text-align:center;color:#888;padding:20px;">No users yet.</td></tr>';
+    }
+
+    window.addBalance = async function(docId, userName) {
+      const amt = prompt('Add balance amount (৳) for ' + userName + ':');
+      if (!amt || isNaN(amt) || parseInt(amt) <= 0) return;
+      const amount = parseInt(amt);
+      const ref = doc(db, 'users', docId);
+      const snap = await getDoc(ref);
+      const user = snap.data();
+      await updateDoc(ref, {
+        balance: (user.balance || 0) + amount,
+        profit:  (user.profit  || 0) + amount
+      });
+      showToast('✅ Balance added to ' + userName + '!', 'success');
+      loadUsers();
+    };
+
+    // ── DEPOSITS ───────────────────────────────────────────
+    function loadDeposits() {
+      const q = query(
+        collection(db, 'transactions'),
+        where('type', '==', 'Deposit'),
+        orderBy('createdAt', 'desc')
+      );
+      onSnapshot(q, (snap) => {
+        const rows = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+        document.getElementById('depositsTableBody').innerHTML = rows.length ? rows.map(r => `
+          <tr>
+            <td>${r.userName}</td>
+            <td style="color:gold;">৳${r.amount.toLocaleString()}</td>
+            <td>${r.method}</td>
+            <td style="font-size:.8em;">${r.txId}</td>
+            <td>${r.date}</td>
+            <td><span class="tx-status status-${r.status.toLowerCase()}">${r.status}</span></td>
+            <td>
+              ${r.status === 'Pending' ? `
+                <button class="admin-btn admin-btn-green" onclick="approveDeposit('${r.docId}','${r.uid}',${r.amount})">✅ Approve</button>
+                <button class="admin-btn admin-btn-red" onclick="rejectTx('${r.docId}','${r.uid}',${r.amount},'Deposit')">❌ Reject</button>
+              ` : '—'}
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="7" style="text-align:center;color:#888;padding:20px;">No deposit requests.</td></tr>';
+      });
+    }
+
+    window.approveDeposit = async function(txDocId, uid, amount) {
+      // Update transaction status
+      await updateDoc(doc(db, 'transactions', txDocId), { status: 'Approved' });
+      // Credit user balance + invested
+      const userRef = doc(db, 'users', uid);
+      const userSnap = await getDoc(userRef);
+      const user = userSnap.data();
+      await updateDoc(userRef, {
+        balance:  (user.balance  || 0) + amount,
+        invested: (user.invested || 0) + amount
+      });
+      showToast('✅ Deposit approved & balance updated!', 'success');
+    };
+
+    // ── WITHDRAWALS ────────────────────────────────────────
+    function loadWithdraws() {
+      const q = query(
+        collection(db, 'transactions'),
+        where('type', '==', 'Withdraw'),
+        orderBy('createdAt', 'desc')
+      );
+      onSnapshot(q, (snap) => {
+        const rows = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+        document.getElementById('withdrawsTableBody').innerHTML = rows.length ? rows.map(r => `
+          <tr>
+            <td>${r.userName}</td>
+            <td style="color:#f44336;">৳${r.amount.toLocaleString()}</td>
+            <td>${r.method}</td>
+            <td>${r.number || '—'}</td>
+            <td>${r.date}</td>
+            <td><span class="tx-status status-${r.status.toLowerCase()}">${r.status}</span></td>
+            <td>
+              ${r.status === 'Pending' ? `
+                <button class="admin-btn admin-btn-green" onclick="approveWithdraw('${r.docId}')">✅ Approve</button>
+                <button class="admin-btn admin-btn-red" onclick="rejectTx('${r.docId}','${r.uid}',${r.amount},'Withdraw')">❌ Reject</button>
+              ` : '—'}
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="7" style="text-align:center;color:#888;padding:20px;">No withdrawal requests.</td></tr>';
+      });
+    }
+
+    window.approveWithdraw = async function(txDocId) {
+      await updateDoc(doc(db, 'transactions', txDocId), { status: 'Approved' });
+      showToast('✅ Withdrawal approved!', 'success');
+    };
+
+    window.rejectTx = async function(txDocId, uid, amount, type) {
+      await updateDoc(doc(db, 'transactions', txDocId), { status: 'Rejected' });
+      // Refund balance if withdraw was rejected
+      if (type === 'Withdraw') {
+        const userRef = doc(db, 'users', uid);
+        const userSnap = await getDoc(userRef);
+        const user = userSnap.data();
+        await updateDoc(userRef, { balance: (user.balance || 0) + amount });
+      }
+      showToast('❌ Request rejected.', 'error');
+    };
+
+    window.showAdminSection = function(id) {
+      ['overviewSection','usersSection','depositsSection','withdrawsSection'].forEach(s => {
+        document.getElementById(s).style.display = 'none';
+      });
+      document.getElementById(id).style.display = 'block';
+      if (id === 'overviewSection') loadOverview();
+      if (id === 'usersSection') loadUsers();
+      if (id === 'depositsSection') loadDeposits();
+      if (id === 'withdrawsSection') loadWithdraws();
+    };
+
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.className = 'toast toast-' + type + ' toast-show';
+      toast.textContent = msg;
+      setTimeout(() => toast.className = 'toast', 3000);
+    }
+
+    document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && document.getElementById('adminGate').style.display !== 'none') window.adminLogin();
+    });
+  </script>
+</body>
+</html>

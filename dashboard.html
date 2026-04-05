@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Kashivo</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── MARKET TICKER ─────────────────────────────────── */
+    .market-ticker {
+      background: #080808;
+      border-bottom: 1px solid #1e1e1e;
+      padding: 9px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 99;
+    }
+    .ticker-track {
+      display: inline-flex;
+      gap: 48px;
+      animation: tickerScroll 35s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes tickerScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .ticker-name  { color: #666; }
+    .ticker-price { color: #e0e0e0; }
+    .ticker-change.up   { color: #4caf50; }
+    .ticker-change.down { color: #f44336; }
+    .ticker-sep { color: #2a2a2a; }
+
+    /* ── LIVE BADGE (topbar) ───────────────────────────── */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(244,67,54,0.10);
+      border: 1px solid rgba(244,67,54,0.30);
+      color: #f44336;
+      padding: 5px 13px;
+      border-radius: 100px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+    .live-badge:hover { background: rgba(244,67,54,0.20); border-color: #f44336; }
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #f44336;
+      animation: livePulse 1.2s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.3; transform:scale(.65); }
+    }
+
+    /* ── GREETING BANNER ───────────────────────────────── */
+    .greeting-banner {
+      background: linear-gradient(130deg,#12100a 0%,#111 55%,#0a120a 100%);
+      border: 1px solid #222;
+      border-radius: 20px;
+      padding: 26px 30px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .greeting-banner::after {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(255,215,0,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .greeting-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 3px;
+    }
+    .greeting-text p { color: #666; font-size: 0.82rem; }
+    .greeting-right  { text-align: right; flex-shrink: 0; }
+    .greeting-date   { font-size: 0.78rem; color: #555; margin-bottom: 3px; }
+    .greeting-time   {
+      font-size: 1.5rem; font-weight: 700; color: #FFD700;
+      font-variant-numeric: tabular-nums; letter-spacing: 1px;
+    }
+
+    /* ── MARKET CARDS ROW ──────────────────────────────── */
+    .market-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .market-card {
+      background: #0d0d0d;
+      border: 1px solid #1e1e1e;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: default;
+      transition: border-color 0.2s;
+    }
+    .market-card:hover { border-color: rgba(255,215,0,0.3); }
+    .mc-label  { font-size: 0.70rem; color: #555; text-transform: uppercase; letter-spacing: 1px; }
+    .mc-value  { font-size: 1rem;   font-weight: 700; color: #e0e0e0; }
+    .mc-change { font-size: 0.74rem; font-weight: 600; }
+    .mc-change.up   { color: #4caf50; }
+    .mc-change.down { color: #f44336; }
+
+    /* ── NOTICE BANNER ─────────────────────────────────── */
+    .notice-banner {
+      background: rgba(255,215,0,0.05);
+      border: 1px solid rgba(255,215,0,0.15);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.81rem;
+      color: #bbb;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── PLAN PROGRESS ─────────────────────────────────── */
+    .plan-progress-bar {
+      height: 6px;
+      background: #1a1a1a;
+      border-radius: 100px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .plan-progress-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg,#FFD700,#FFE566);
+      width: 0%;
+      transition: width 1.2s ease;
+    }
+    .pp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: #555;
+    }
+
+    /* ── REFERRAL CARD ─────────────────────────────────── */
+    .referral-card {
+      background: linear-gradient(130deg,#12100a,#0d0d0d);
+      border: 1px solid #221f00;
+      border-radius: 18px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .referral-left h3  { font-size: 1rem; font-weight: 700; margin-bottom: 3px; }
+    .referral-left p   { font-size: 0.8rem; color: #777; margin-bottom: 12px; }
+    .ref-code-row {
+      display: flex;
+      border: 1px solid #2a2200;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #080808;
+    }
+    .ref-code-text {
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #FFD700;
+      letter-spacing: 2px;
+      font-family: monospace;
+      min-width: 120px;
+    }
+    .ref-copy-btn {
+      background: #FFD700;
+      color: #0a0908;
+      border: none;
+      padding: 9px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s;
+    }
+    .ref-copy-btn:hover { background: #FFE566; }
+    .ref-stats   { display: flex; gap: 28px; }
+    .ref-stat    { text-align: center; }
+    .ref-stat-n  { font-size: 1.4rem; font-weight: 700; color: #FFD700; font-family:'Playfair Display',serif; display:block; }
+    .ref-stat-l  { font-size: 0.7rem; color: #555; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── SIDEBAR LIVE LINK ─────────────────────────────── */
+    .sidebar-link-live {
+      background: rgba(244,67,54,0.07) !important;
+      border: 1px solid rgba(244,67,54,0.18) !important;
+      color: #f44336 !important;
+    }
+    .sidebar-link-live:hover {
+      background: rgba(244,67,54,0.16) !important;
+      color: #ff6659 !important;
+    }
+
+    /* ── LIVE VIDEO MODAL ──────────────────────────────── */
+    .live-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 4000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .live-overlay.open { display: flex; }
+    .live-box {
+      background: #0d0d0d;
+      border: 1px solid #1e1e1e;
+      border-radius: 20px;
+      width: 94%;
+      max-width: 820px;
+      overflow: hidden;
+      animation: modalIn 0.3s ease;
+    }
+    .live-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 22px;
+      border-bottom: 1px solid #1a1a1a;
+      background: #080808;
+    }
+    .live-box-title {
+      display: flex; align-items: center; gap: 9px;
+      font-weight: 700; font-size: .95rem;
+    }
+    .live-box-close {
+      background: none; border: none;
+      color: #555; font-size: 1.4rem;
+      cursor: pointer; line-height: 1;
+    }
+    .live-box-close:hover { color: #fff; }
+    .live-video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0; background: #000;
+    }
+    .live-video-wrap iframe {
+      position: absolute; top:0; left:0;
+      width: 100%; height: 100%; border: none;
+    }
+    .live-box-footer {
+      padding: 12px 22px;
+      font-size: 0.78rem;
+      color: #555;
+      background: #080808;
+      border-top: 1px solid #1a1a1a;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ── RESPONSIVE ────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .greeting-banner { flex-direction: column; align-items: flex-start; }
+      .greeting-right  { text-align: left; }
+      .market-row      { grid-template-columns: repeat(2,1fr); }
+      .referral-card   { flex-direction: column; }
+      .ref-stats       { gap: 20px; }
+      .quick-actions   { grid-template-columns: repeat(3,1fr) !important; }
+    }
+  </style>
+</head>
+<body class="dashboard-page">
+
+  <!-- LIVE VIDEO MODAL -->
+  <div class="live-overlay" id="liveOverlay">
+    <div class="live-box">
+      <div class="live-box-header">
+        <div class="live-box-title">
+          <div class="live-dot"></div>
+          Kashivo — শেয়ার বাজারে আমাদের বিনিয়োগ কার্যক্রম
+        </div>
+        <button class="live-box-close" onclick="closeLive()">✕</button>
+      </div>
+      <div class="live-video-wrap" id="liveVideoWrap"></div>
+      <div class="live-box-footer">
+        <div class="live-dot" style="width:7px;height:7px;flex-shrink:0;"></div>
+        আমরা আপনার বিনিয়োগ DSE ও mutual fund-এ পরিচালনা করছি। সব transaction সম্পূর্ণ স্বচ্ছ।
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <img src="logo.png" alt="" class="logo-img">
+      <span>Kashivo</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="sidebar-link active">🏠 Dashboard</a>
+      <a href="#" class="sidebar-link" onclick="showModal('depositModal')">💰 Deposit</a>
+      <a href="#" class="sidebar-link" onclick="showModal('withdrawModal')">🏧 Withdraw</a>
+      <a href="#" class="sidebar-link" onclick="showSection('txSection')">📋 Transactions</a>
+      <a href="#" class="sidebar-link" onclick="showSection('plansSection')">📈 Plans</a>
+      <a href="#" class="sidebar-link" onclick="showSection('referralSection')">🎁 Referral</a>
+      <a href="#" class="sidebar-link" onclick="showSection('profileSection')">👤 Profile</a>
+      <a href="#" class="sidebar-link sidebar-link-live" onclick="openLive()">🔴 Live Trading</a>
+      <a href="#" class="sidebar-link sidebar-link-danger" onclick="logout()">🚪 Logout</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="dashboard-main">
+
+    <!-- MARKET TICKER (sticky top) -->
+    <div class="market-ticker">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div class="topbar-right">
+        <a href="#" class="live-badge" onclick="openLive(); return false;">
+          <div class="live-dot"></div> LIVE Trading
+        </a>
+        <div class="topbar-user" id="topbarUser">👤 Loading...</div>
+        <div class="notification-bell" onclick="showSection('txSection')" style="cursor:pointer;">
+          🔔 <span class="notif-dot" id="notifDot" style="display:none;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MAIN SECTION ══════════════════════════════════ -->
+    <div class="dash-content" id="mainSection">
+
+      <!-- Notice -->
+      <div class="notice-banner" id="noticeBanner">
+        <span>📣</span>
+        <span id="noticeText">Loading...</span>
+      </div>
+
+      <!-- Greeting -->
+      <div class="greeting-banner">
+        <div class="greeting-text">
+          <h2 id="welcomeMsg">স্বাগতম! 👋</h2>
+          <p id="userIdDisplay">Member ID: —</p>
+        </div>
+        <div class="greeting-right">
+          <div class="greeting-date" id="dateDisplay"></div>
+          <div class="greeting-time" id="clockDisplay">00:00:00</div>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stat-cards">
+        <div class="stat-card stat-card-gold">
+          <div class="stat-card-icon">💼</div>
+          <div class="stat-card-info">
+            <span class="stat-card-label">Total Balance</span>
+            <span class="stat-card-value" id="balanceDisplay">৳0</span>
+          </div>
+        </div>
+        <div class="stat-card stat-card-green">
+          <div class="stat-card-icon">📊</div>
+          <div class="stat-card-info">
+            <span class="stat-card-label">Total Invested</span>
+            <span class="stat-card-value" id="investedDisplay">৳0</span>
+          </div>
+        </div>
+        <div class="stat-card stat-card-blue">
+          <div class="stat-card-icon">💹</div>
+          <div class="stat-card-info">
+            <span class="stat-card-label">Total Profit</span>
+            <span class="stat-card-value" id="profitDisplay">৳0</span>
+          </div>
+        </div>
+        <div class="stat-card stat-card-purple">
+          <div class="stat-card-icon">🎯</div>
+          <div class="stat-card-info">
+            <span class="stat-card-label">Active Plan</span>
+            <span class="stat-card-value" id="planDisplay" style="font-size:.95rem;">None</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Stats -->
+      <div class="market-row" id="marketRow"></div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions" style="grid-template-columns:repeat(5,1fr);margin-bottom:22px;">
+        <button class="quick-btn" onclick="showModal('depositModal')">
+          <span class="qb-icon">💰</span><span>Deposit</span>
+        </button>
+        <button class="quick-btn" onclick="showModal('withdrawModal')">
+          <span class="qb-icon">🏧</span><span>Withdraw</span>
+        </button>
+        <button class="quick-btn" onclick="showSection('plansSection')">
+          <span class="qb-icon">📈</span><span>Plans</span>
+        </button>
+        <button class="quick-btn" onclick="showSection('txSection')">
+          <span class="qb-icon">📋</span><span>History</span>
+        </button>
+        <button class="quick-btn" onclick="openLive()"
+          style="border-color:rgba(244,67,54,0.28);color:#f44336;">
+          <span class="qb-icon">🔴</span><span>Live</span>
+        </button>
+      </div>
+
+      <!-- Plan Progress -->
+      <div class="dash-card" id="planProgressCard" style="display:none;margin-bottom:20px;">
+        <div class="dash-card-header">
+          <h3>📊 Plan Progress</h3>
+          <span id="planProgressLabel" style="font-size:.8rem;color:#666;"></span>
+        </div>
+        <div class="plan-progress-bar">
+          <div class="plan-progress-fill" id="planProgressFill"></div>
+        </div>
+        <div class="pp-labels">
+          <span>Invested: <strong id="ppInvested" style="color:#FFD700;">৳0</strong></span>
+          <span>Target: <strong id="ppTarget" style="color:#555;">৳0</strong></span>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3>Recent Transactions</h3>
+          <a href="#" onclick="showSection('txSection')" style="color:gold;font-size:.82em;">See All →</a>
+        </div>
+        <div id="recentTxList"><p style="color:#666;padding:14px 0;">No transactions yet.</p></div>
+      </div>
+
+      <!-- Profit Simulator -->
+      <div class="dash-card">
+        <div class="dash-card-header"><h3>📊 Profit Simulator</h3></div>
+        <div class="simulator">
+          <div class="sim-row">
+            <label>Investment Amount (৳)</label>
+            <input type="number" id="simAmount" placeholder="e.g. 5000" oninput="simulate()">
+          </div>
+          <div class="sim-row">
+            <label>Plan</label>
+            <select id="simPlan" onchange="simulate()">
+              <option value="8">Starter — 8% / month</option>
+              <option value="15" selected>Growth — 15% / month</option>
+              <option value="22">Premium — 22% / month</option>
+            </select>
+          </div>
+          <div class="sim-result" id="simResult" style="display:none;">
+            <div class="sim-item"><span>Monthly Return</span><strong id="simMonthly"></strong></div>
+            <div class="sim-item"><span>6-Month</span><strong id="sim6m"></strong></div>
+            <div class="sim-item"><span>1-Year</span><strong id="sim12m"></strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TRANSACTIONS ═══════════════════════════════════ -->
+    <div class="dash-content" id="txSection" style="display:none;">
+      <div class="dash-welcome"><h2>📋 Transaction History</h2></div>
+      <div class="dash-card">
+        <table class="tx-table">
+          <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PLANS ══════════════════════════════════════════ -->
+    <div class="dash-content" id="plansSection" style="display:none;">
+      <div class="dash-welcome"><h2>📈 Investment Plans</h2></div>
+      <div class="plans-grid">
+        <div class="plan-card">
+          <div class="plan-badge">Starter</div>
+          <div class="plan-amount">৳500 – ৳5,000</div>
+          <div class="plan-return">8% <span>/ month</span></div>
+          <ul class="plan-features">
+            <li>✅ Monthly profit</li><li>✅ Free withdrawal</li>
+            <li>✅ bKash / Nagad</li><li>❌ Priority support</li>
+          </ul>
+          <button class="btn-gold" style="width:100%;" onclick="activatePlan('Starter',8)">Activate Plan</button>
+        </div>
+        <div class="plan-card plan-featured">
+          <div class="plan-badge">⭐ Popular</div>
+          <div class="plan-amount">৳5,000 – ৳50,000</div>
+          <div class="plan-return">15% <span>/ month</span></div>
+          <ul class="plan-features">
+            <li>✅ Monthly profit</li><li>✅ Free withdrawal</li>
+            <li>✅ Priority support</li><li>✅ Market updates</li>
+          </ul>
+          <button class="btn-gold" style="width:100%;" onclick="activatePlan('Growth',15)">Activate Plan</button>
+        </div>
+        <div class="plan-card">
+          <div class="plan-badge">Premium</div>
+          <div class="plan-amount">৳50,000+</div>
+          <div class="plan-return">22% <span>/ month</span></div>
+          <ul class="plan-features">
+            <li>✅ Monthly profit</li><li>✅ Free withdrawal</li>
+            <li>✅ Dedicated Manager</li><li>✅ All payment methods</li>
+          </ul>
+          <button class="btn-gold" style="width:100%;" onclick="activatePlan('Premium',22)">Activate Plan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ REFERRAL ════════════════════════════════════════ -->
+    <div class="dash-content" id="referralSection" style="display:none;">
+      <div class="dash-welcome"><h2>🎁 Referral Program</h2></div>
+
+      <div class="referral-card">
+        <div class="referral-left">
+          <h3>বন্ধুকে Invite করুন, আয় করুন!</h3>
+          <p>প্রতিটি সফল referral-এ আপনি পাবেন <strong style="color:#FFD700;">৳200</strong> বোনাস</p>
+          <div class="ref-code-row">
+            <div class="ref-code-text" id="refCode">KSV------</div>
+            <button class="ref-copy-btn" onclick="copyRef()">📋 Copy</button>
+          </div>
+        </div>
+        <div class="ref-stats">
+          <div class="ref-stat">
+            <span class="ref-stat-n" id="refCount">0</span>
+            <span class="ref-stat-l">Referrals</span>
+          </div>
+          <div class="ref-stat">
+            <span class="ref-stat-n" id="refEarned">৳0</span>
+            <span class="ref-stat-l">Earned</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <div class="dash-card-header"><h3>কীভাবে কাজ করে?</h3></div>
+        <div style="display:flex;flex-direction:column;gap:18px;padding-top:4px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.25);display:flex;align-items:center;justify-content:center;font-weight:700;color:#FFD700;flex-shrink:0;font-size:.9rem;">1</div>
+            <span style="color:#bbb;font-size:.88rem;">উপরের Referral Code কপি করুন বা WhatsApp-এ শেয়ার করুন</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.25);display:flex;align-items:center;justify-content:center;font-weight:700;color:#FFD700;flex-shrink:0;font-size:.9rem;">2</div>
+            <span style="color:#bbb;font-size:.88rem;">বন্ধু সেই code দিয়ে Register করুক ও প্রথম Deposit করুক</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.25);display:flex;align-items:center;justify-content:center;font-weight:700;color:#FFD700;flex-shrink:0;font-size:.9rem;">3</div>
+            <span style="color:#bbb;font-size:.88rem;">আপনার account-এ ৳200 বোনাস automatically যোগ হয়ে যাবে</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PROFILE ═════════════════════════════════════════ -->
+    <div class="dash-content" id="profileSection" style="display:none;">
+      <div class="dash-welcome"><h2>👤 My Profile</h2></div>
+      <div class="dash-card">
+        <div class="profile-avatar">👤</div>
+        <div id="profileInfo"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPOSIT MODAL -->
+  <div class="modal-overlay" id="depositModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💰 Deposit Request</h3>
+        <button class="modal-close" onclick="hideModal('depositModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#080808;padding:14px 16px;border-radius:10px;border:1px solid #1e1e1e;margin-bottom:2px;">
+          <p style="color:#666;font-size:.78rem;margin-bottom:8px;">📌 নিচের নম্বরে পাঠান, তারপর TX ID দিন:</p>
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+            <span style="color:#999;font-size:.82rem;">bKash (Send Money)</span>
+            <span style="color:#FFD700;font-weight:700;font-size:.88rem;">01869107564</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:#999;font-size:.82rem;">Nagad (Send Money)</span>
+            <span style="color:#FFD700;font-weight:700;font-size:.88rem;">01331261703</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:#999;font-size:.82rem;">Rocket (Send Money)</span>
+            <span style="color:#FFD700;font-weight:700;font-size:.88rem;">01869107564</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:#999;font-size:.82rem;">upay (Send Money)</span>
+            <span style="color:#FFD700;font-weight:700;font-size:.88rem;">01869107564</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Amount (৳) — Minimum ৳500</label>
+          <input type="number" id="depositAmount" placeholder="৳500" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="depositMethod" class="form-select">
+            <option>bKash</option><option>Nagad</option>
+            <option>Rocket</option><option>upay</option><option>Bank Transfer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transaction ID</label>
+          <input type="text" id="depositTxId" placeholder="e.g. 8FT3X9ABC1" class="form-input">
+        </div>
+        <button class="btn-gold btn-full" onclick="submitDeposit()">Submit Deposit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WITHDRAW MODAL -->
+  <div class="modal-overlay" id="withdrawModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🏧 Withdrawal Request</h3>
+        <button class="modal-close" onclick="hideModal('withdrawModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#080808;padding:12px 16px;border-radius:10px;border:1px solid #1e1e1e;font-size:.82rem;color:#666;">
+          Available Balance: <strong style="color:#FFD700;" id="modalBalance">৳0</strong>
+        </div>
+        <div class="form-group">
+          <label>Amount (৳) — Minimum ৳200</label>
+          <input type="number" id="withdrawAmount" placeholder="৳200" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Your Mobile Number</label>
+          <input type="tel" id="withdrawNumber" placeholder="01XXXXXXXXX" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Method</label>
+          <select id="withdrawMethod" class="form-select">
+            <option>bKash</option><option>Nagad</option>
+            <option>Rocket</option><option>Bank Transfer</option>
+          </select>
+        </div>
+        <button class="btn-gold btn-full" onclick="submitWithdraw()">Submit Withdraw Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="main.js"></script>
+  <script type="module">
+    import { initializeApp }      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, updateDoc,
+      collection, addDoc, query, where,
+      orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDKcGFg_usWu2mEiERJh_Q2b7OFHdpdx9M",
+      authDomain: "khashivo-a7def.firebaseapp.com",
+      projectId: "khashivo-a7def",
+      storageBucket: "khashivo-a7def.firebasestorage.app",
+      messagingSenderId: "609860294176",
+      appId: "1:609860294176:web:9b35a271633b9e103d0e45",
+      measurementId: "G-3XKF65E2SX"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+
+    let currentUser = null;
+    let currentUid  = null;
+
+    /* ─── AUTH ───────────────────────────────────────── */
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = 'login.html'; return; }
+      currentUid = user.uid;
+      await loadUserData();
+      listenTransactions();
+    });
+
+    async function loadUserData() {
+      const snap = await getDoc(doc(db, 'users', currentUid));
+      if (!snap.exists()) { window.location.href = 'login.html'; return; }
+      currentUser = snap.data();
+      renderDashboard();
+    }
+
+    /* ─── RENDER ─────────────────────────────────────── */
+    function renderDashboard() {
+      const hr = new Date().getHours();
+      const greet = hr < 5 ? 'শুভ রাত' : hr < 12 ? 'শুভ সকাল' : hr < 17 ? 'শুভ অপরাহ্ন' : 'শুভ সন্ধ্যা';
+      document.getElementById('welcomeMsg').textContent    = greet + ', ' + currentUser.name + '! 👋';
+      document.getElementById('userIdDisplay').textContent = 'Member ID: ' + currentUser.id;
+      document.getElementById('topbarUser').textContent    = '👤 ' + currentUser.name;
+      document.getElementById('dateDisplay').textContent   =
+        new Date().toLocaleDateString('en-BD',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+      animateCount('balanceDisplay',  currentUser.balance  || 0, '৳');
+      animateCount('investedDisplay', currentUser.invested || 0, '৳');
+      animateCount('profitDisplay',   currentUser.profit   || 0, '৳');
+      document.getElementById('planDisplay').textContent   = currentUser.plan || 'None';
+      document.getElementById('modalBalance').textContent  = '৳' + (currentUser.balance||0).toLocaleString();
+      document.getElementById('refCode').textContent       = currentUser.id || '—';
+
+      // Notice rotation
+      const notices = [
+        '📢 প্রতি মাসের ১ তারিখে profit disbursed হয়।',
+        '🔔 নতুন Premium Plan — ২২% মাসিক রিটার্ন! এখনই Activate করুন।',
+        '✅ DSE index আজ +১.২% বৃদ্ধি পেয়েছে। আপনার বিনিয়োগ সুরক্ষিত।',
+        '🎁 বন্ধুকে Referral করুন — ৳200 বোনাস পান!',
+      ];
+      document.getElementById('noticeText').textContent =
+        notices[new Date().getDate() % notices.length];
+
+      // Plan progress
+      if (currentUser.plan) {
+        const targets  = { Starter:5000, Growth:50000, Premium:500000 };
+        const key      = currentUser.plan.split(' ')[0];
+        const target   = targets[key] || 50000;
+        const invested = currentUser.invested || 0;
+        const pct      = Math.min((invested/target)*100,100).toFixed(1);
+        document.getElementById('planProgressCard').style.display = 'block';
+        document.getElementById('planProgressLabel').textContent  = currentUser.plan;
+        document.getElementById('ppInvested').textContent         = '৳' + invested.toLocaleString();
+        document.getElementById('ppTarget').textContent           = '৳' + target.toLocaleString();
+        setTimeout(() => {
+          document.getElementById('planProgressFill').style.width = pct + '%';
+        }, 400);
+      }
+
+      loadProfile();
+    }
+
+    /* ─── ANIMATED COUNTER ───────────────────────────── */
+    function animateCount(id, target, prefix='') {
+      const el    = document.getElementById(id);
+      const steps = 50;
+      const inc   = target / steps;
+      let   cur   = 0, i = 0;
+      const t = setInterval(() => {
+        cur += inc; i++;
+        if (i >= steps) { cur = target; clearInterval(t); }
+        el.textContent = prefix + Math.round(cur).toLocaleString();
+      }, 16);
+    }
+
+    /* ─── LIVE CLOCK ─────────────────────────────────── */
+    setInterval(() => {
+      document.getElementById('clockDisplay').textContent =
+        new Date().toLocaleTimeString('en-BD',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    }, 1000);
+
+    /* ─── MARKET TICKER ──────────────────────────────── */
+    const TICKERS = [
+      {n:'DSE General', p:'6,842.30', c:'+1.24%', up:true},
+      {n:'DS30',        p:'2,219.75', c:'+0.87%', up:true},
+      {n:'DSES',        p:'1,452.10', c:'-0.32%', up:false},
+      {n:'Square Pharma',p:'186.40', c:'+2.10%', up:true},
+      {n:'Grameenphone', p:'325.00', c:'-0.55%', up:false},
+      {n:'BRAC Bank',    p:'42.80',  c:'+1.76%', up:true},
+      {n:'Renata',       p:'1,210',  c:'+0.90%', up:true},
+      {n:'Walton HiTech',p:'1,590',  c:'-1.20%', up:false},
+      {n:'ACI Ltd',      p:'372.50', c:'+0.65%', up:true},
+      {n:'IBBL',         p:'38.20',  c:'+0.52%', up:true},
+    ];
+    (() => {
+      const doubled = [...TICKERS,...TICKERS];
+      document.getElementById('tickerTrack').innerHTML =
+        doubled.map(m => `
+          <span class="ticker-item">
+            <span class="ticker-name">${m.n}</span>
+            <span class="ticker-price">${m.p}</span>
+            <span class="ticker-change ${m.up?'up':'down'}">${m.c}</span>
+          </span>
+          <span class="ticker-sep">|</span>
+        `).join('');
+    })();
+
+    /* ─── MARKET STAT CARDS ──────────────────────────── */
+    (() => {
+      const cards = [
+        {l:'DSE General',   v:'6,842.30', c:'▲ +1.24%', up:true},
+        {l:'Total Turnover',v:'৳842 Cr',  c:'▲ +12.4%', up:true},
+        {l:'Total Trades',  v:'2,14,832', c:'▲ +8.2%',  up:true},
+        {l:'Market Cap',    v:'৳7.4L Cr', c:'▲ +0.9%',  up:true},
+        {l:'Advancing',     v:'218',      c:'stocks',    up:true},
+        {l:'Declining',     v:'134',      c:'stocks',    up:false},
+      ];
+      document.getElementById('marketRow').innerHTML =
+        cards.map(c => `
+          <div class="market-card">
+            <span class="mc-label">${c.l}</span>
+            <span class="mc-value">${c.v}</span>
+            <span class="mc-change ${c.up?'up':'down'}">${c.c}</span>
+          </div>`).join('');
+    })();
+
+    /* ─── LIVE VIDEO ─────────────────────────────────── */
+    // ⚠️ Replace this with your actual YouTube video or live stream ID
+    const YT_ID = 'jfKfPfyJRdk';
+    let liveLoaded = false;
+
+    window.openLive = function() {
+      document.getElementById('liveOverlay').classList.add('open');
+      if (!liveLoaded) {
+        document.getElementById('liveVideoWrap').innerHTML =
+          `<iframe src="https://www.youtube.com/embed/${YT_ID}?autoplay=1&rel=0&modestbranding=1&color=white"
+            allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"
+            allowfullscreen></iframe>`;
+        liveLoaded = true;
+      }
+    };
+    window.closeLive = function() {
+      document.getElementById('liveOverlay').classList.remove('open');
+      document.getElementById('liveVideoWrap').innerHTML =
+        `<iframe src="https://www.youtube.com/embed/${YT_ID}?rel=0&modestbranding=1&color=white"
+          allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"
+          allowfullscreen></iframe>`;
+      liveLoaded = false;
+    };
+    document.getElementById('liveOverlay').addEventListener('click', function(e) {
+      if (e.target === this) window.closeLive();
+    });
+
+    /* ─── TRANSACTIONS LISTENER ──────────────────────── */
+    function listenTransactions() {
+      const q = query(
+        collection(db,'transactions'),
+        where('uid','==',currentUid),
+        orderBy('createdAt','desc')
+      );
+      onSnapshot(q, snap => {
+        const txs = snap.docs.map(d => ({id:d.id,...d.data()}));
+        renderRecentTx(txs.slice(0,5));
+        renderTxTable(txs);
+        document.getElementById('notifDot').style.display =
+          txs.some(t => t.status==='Pending') ? 'block' : 'none';
+      });
+    }
+
+    function renderRecentTx(txs) {
+      const c = document.getElementById('recentTxList');
+      if (!txs.length) { c.innerHTML = '<p style="color:#666;padding:14px 0;">No transactions yet.</p>'; return; }
+      c.innerHTML = txs.map(tx => `
+        <div class="tx-row">
+          <span class="tx-icon">${tx.type==='Deposit'?'💰':'🏧'}</span>
+          <div class="tx-info"><strong>${tx.type}</strong><small>${tx.date}</small></div>
+          <span class="tx-amount ${tx.type==='Deposit'?'amount-green':'amount-red'}">
+            ${tx.type==='Deposit'?'+':'-'}৳${tx.amount.toLocaleString()}
+          </span>
+          <span class="tx-status status-${tx.status.toLowerCase()}">${tx.status}</span>
+        </div>`).join('');
+    }
+
+    function renderTxTable(txs) {
+      const b = document.getElementById('txTableBody');
+      if (!txs.length) {
+        b.innerHTML='<tr><td colspan="5" style="text-align:center;color:#666;padding:20px;">No transactions yet.</td></tr>';
+        return;
+      }
+      b.innerHTML = txs.map(tx => `
+        <tr>
+          <td>${tx.date}</td><td>${tx.type}</td>
+          <td style="color:${tx.type==='Deposit'?'#4caf50':'#f44336'};font-weight:700;">
+            ${tx.type==='Deposit'?'+':'-'}৳${tx.amount.toLocaleString()}
+          </td>
+          <td>${tx.method}</td>
+          <td><span class="tx-status status-${tx.status.toLowerCase()}">${tx.status}</span></td>
+        </tr>`).join('');
+    }
+
+    function loadProfile() {
+      document.getElementById('profileInfo').innerHTML = `
+        <div class="profile-field"><label>Name</label><span>${currentUser.name}</span></div>
+        <div class="profile-field"><label>Phone</label><span>${currentUser.phone}</span></div>
+        <div class="profile-field"><label>Email</label><span>${currentUser.email||'N/A'}</span></div>
+        <div class="profile-field"><label>Member ID</label><span>${currentUser.id}</span></div>
+        <div class="profile-field"><label>Join Date</label><span>${currentUser.joinDate}</span></div>
+        <div class="profile-field"><label>Active Plan</label><span>${currentUser.plan||'None'}</span></div>
+        <div class="profile-field"><label>Referral Code</label>
+          <span style="color:#FFD700;font-weight:700;letter-spacing:1px;">${currentUser.id}</span>
+        </div>`;
+    }
+
+    /* ─── DEPOSIT ────────────────────────────────────── */
+    window.submitDeposit = async function() {
+      const amount = parseInt(document.getElementById('depositAmount').value);
+      const txId   = document.getElementById('depositTxId').value.trim();
+      const method = document.getElementById('depositMethod').value;
+      if (!amount||amount<500) { showToast('❌ Minimum deposit ৳500','error'); return; }
+      if (!txId)               { showToast('❌ Transaction ID দিন','error'); return; }
+      try {
+        await addDoc(collection(db,'transactions'),{
+          uid:currentUid, userName:currentUser.name,
+          type:'Deposit', amount, method, txId,
+          date:new Date().toLocaleDateString(), status:'Pending',
+          createdAt:serverTimestamp()
+        });
+        hideModal('depositModal');
+        document.getElementById('depositAmount').value='';
+        document.getElementById('depositTxId').value='';
+        showToast('✅ Deposit request submitted! Admin will verify soon.','success');
+      } catch(e) { showToast('❌ Failed. Try again.','error'); }
+    };
+
+    /* ─── WITHDRAW ───────────────────────────────────── */
+    window.submitWithdraw = async function() {
+      const amount = parseInt(document.getElementById('withdrawAmount').value);
+      const number = document.getElementById('withdrawNumber').value.trim();
+      const method = document.getElementById('withdrawMethod').value;
+      if (!amount||amount<200)              { showToast('❌ Minimum withdrawal ৳200','error'); return; }
+      if ((currentUser.balance||0)<amount)  { showToast('❌ Insufficient balance!','error'); return; }
+      if (!number)                          { showToast('❌ Mobile number দিন','error'); return; }
+      try {
+        const newBal = (currentUser.balance||0) - amount;
+        await updateDoc(doc(db,'users',currentUid), {balance:newBal});
+        currentUser.balance = newBal;
+        await addDoc(collection(db,'transactions'),{
+          uid:currentUid, userName:currentUser.name,
+          type:'Withdraw', amount, method, number,
+          date:new Date().toLocaleDateString(), status:'Pending',
+          createdAt:serverTimestamp()
+        });
+        document.getElementById('balanceDisplay').textContent = '৳'+newBal.toLocaleString();
+        document.getElementById('modalBalance').textContent   = '৳'+newBal.toLocaleString();
+        hideModal('withdrawModal');
+        document.getElementById('withdrawAmount').value='';
+        document.getElementById('withdrawNumber').value='';
+        showToast('✅ Withdraw request submitted!','success');
+      } catch(e) { showToast('❌ Failed. Try again.','error'); }
+    };
+
+    /* ─── PLAN ───────────────────────────────────────── */
+    window.activatePlan = async function(name, rate) {
+      const str = name+' ('+rate+'%)';
+      await updateDoc(doc(db,'users',currentUid),{plan:str});
+      currentUser.plan = str;
+      document.getElementById('planDisplay').textContent = str;
+      showToast('✅ '+name+' plan activated!','success');
+      showSection('mainSection');
+    };
+
+    /* ─── REFERRAL ───────────────────────────────────── */
+    window.copyRef = function() {
+      navigator.clipboard.writeText(document.getElementById('refCode').textContent)
+        .then(() => showToast('✅ Referral code copied!','success'));
+    };
+
+    /* ─── LOGOUT ─────────────────────────────────────── */
+    window.logout = async function() {
+      await signOut(auth);
+      window.location.href = 'index.html';
+    };
+
+    /* ─── NAVIGATION ─────────────────────────────────── */
+    window.showSection = function(id) {
+      ['mainSection','txSection','plansSection','referralSection','profileSection'].forEach(s => {
+        document.getElementById(s).style.display = 'none';
+      });
+      document.getElementById(id).style.display = 'block';
+      if (window.innerWidth < 768) document.getElementById('sidebar').classList.remove('sidebar-open');
+    };
+    window.showModal = id => document.getElementById(id).style.display = 'flex';
+    window.hideModal = id => document.getElementById(id).style.display = 'none';
+
+    /* ─── SIMULATOR ──────────────────────────────────── */
+    window.simulate = function() {
+      const amt  = parseFloat(document.getElementById('simAmount').value);
+      const rate = parseFloat(document.getElementById('simPlan').value)/100;
+      const res  = document.getElementById('simResult');
+      if (!amt||amt<=0) { res.style.display='none'; return; }
+      res.style.display='grid';
+      document.getElementById('simMonthly').textContent = '৳'+(amt*rate).toFixed(0);
+      document.getElementById('sim6m').textContent      = '৳'+(amt*rate*6).toFixed(0);
+      document.getElementById('sim12m').textContent     = '৳'+(amt*rate*12).toFixed(0);
+    };
+
+    /* ─── TOAST ──────────────────────────────────────── */
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.className = 'toast toast-'+type+' toast-show';
+      t.textContent = msg;
+      setTimeout(() => t.className='toast', 3500);
+    }
+
+    /* ─── SIDEBAR ────────────────────────────────────── */
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('sidebar-open');
+    });
+    document.querySelectorAll('.modal-overlay').forEach(m => {
+      m.addEventListener('click', e => { if(e.target===m) m.style.display='none'; });
+    });
+  </script>
+</body>
+</html>
